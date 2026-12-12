@@ -1007,14 +1007,26 @@ export default function TailEdgeDesk({
                       <button
                         type="button"
                         onClick={() => {
-                          setExecMint(selectedPool.baseMint);
-                          setExecSymbol(selectedPool.baseSymbol);
+                          const isSol =
+                            selectedPool.baseMint ===
+                            "So11111111111111111111111111111111111111112";
+                          const targetMint = isSol
+                            ? "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+                            : selectedPool.baseMint;
+                          const targetSym = isSol ? "USDC" : selectedPool.baseSymbol;
+                          setExecMint(targetMint);
+                          setExecSymbol(targetSym);
                           setActiveDesk("exec");
-                          void loadJupiterQuote(selectedPool.baseMint, selectedPool.baseSymbol, solSize, slippageBps);
+                          void loadJupiterQuote(targetMint, targetSym, solSize, slippageBps);
                         }}
                         className="inline-flex items-center gap-1 rounded-lg bg-amber-400 px-3 py-1.5 text-xs font-extrabold text-black hover:bg-amber-300"
                       >
-                        Trade {selectedPool.baseSymbol} on Jupiter <ArrowUpRight className="h-3.5 w-3.5" />
+                        Trade{" "}
+                        {selectedPool.baseMint ===
+                        "So11111111111111111111111111111111111111112"
+                          ? "SOL → USDC"
+                          : selectedPool.baseSymbol}{" "}
+                        on Jupiter <ArrowUpRight className="h-3.5 w-3.5" />
                       </button>
                     </div>
 
