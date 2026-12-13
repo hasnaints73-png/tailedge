@@ -19,7 +19,7 @@ export async function GET(req: NextRequest) {
   if (!isValidSolanaAddress(mint)) {
     return NextResponse.json({ error: "Invalid Solana token mint." }, { status: 400 });
   }
-  if (!Number.isFinite(solRaw) || solRaw <= 0 || solRaw > 250) {
+  if (!Number.isFinite(solRaw) || solRaw < 0.01 || solRaw > 250) {
     return NextResponse.json({ error: "SOL trade size must be between 0.01 and 250 SOL." }, { status: 400 });
   }
 

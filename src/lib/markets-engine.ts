@@ -592,30 +592,40 @@ export async function fetchJupiterExecutionQuote(params: {
     `https://api.jup.ag/swap/v1/quote?inputMint=${SOL_MINT}&outputMint=${outputMint}&amount=${lamports.toString()}&slippageBps=${slippageBps}`,
   ];
 
-  // Fetch actual mint decimals from Solana RPC in parallel if not supplied
+  // Fetch actual mint decimals from Solana RPC with timeout + LRU cache
   let decimals = params.decimals ?? 6;
-  try {
-    const rpcUrl = process.env.SOLANA_RPC_URL?.trim() || "https://api.mainnet-beta.solana.com";
-    const rpcRes = await fetch(rpcUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        jsonrpc: "2.0",
-        id: 1,
-        method: "getAccountInfo",
-        params: [outputMint, { encoding: "jsonParsed" }],
-      }),
-      cache: "no-store",
-    });
-    if (rpcRes.ok) {
-      const rpcJson = (await rpcRes.json()) as {
-        result?: { value?: { data?: { parsed?: { info?: { decimals?: number } } } } };
-      };
-      const d = rpcJson.result?.value?.data?.parsed?.info?.decimals;
-      if (typeof d === "number") decimals = d;
+  const decCacheKey = `mint-dec:${outputMint}`;
+  const cachedDec = cacheGet<number>(decCacheKey);
+  if (cachedDec && !cachedDec.stale) {
+    decimals = cachedDec.data;
+  } else {
+    try {
+      const rpcUrl = process.env.SOLANA_RPC_URL?.trim() || "https://api.mainnet-beta.solana.com";
+      const rpcRes = await fetch(rpcUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          jsonrpc: "2.0",
+          id: 1,
+          method: "getAccountInfo",
+          params: [outputMint, { encoding: "jsonParsed" }],
+        }),
+        signal: AbortSignal.timeout(4500),
+        cache: "no-store",
+      });
+      if (rpcRes.ok) {
+        const rpcJson = (await rpcRes.json()) as {
+          result?: { value?: { data?: { parsed?: { info?: { decimals?: number } } } } };
+        };
+        const d = rpcJson.result?.value?.data?.parsed?.info?.decimals;
+        if (typeof d === "number" && Number.isInteger(d) && d >= 0 && d <= 30) {
+          decimals = d;
+          cacheSet(decCacheKey, d, 300_000);
+        }
+      }
+    } catch {
+      // keep fallback 6
     }
-  } catch {
-    // keep default 6
   }
 
   for (const url of urls) {
@@ -636,12 +646,19 @@ export async function fetchJupiterExecutionQuote(params: {
       if (!data.outAmount) continue;
 
       const raw = BigInt(data.outAmount);
-      const div = BigInt(10) ** BigInt(Math.min(12, Math.max(0, decimals)));
+      const safeDec = Math.max(0, Math.min(30, Math.trunc(decimals)));
+      const div = BigInt(10) ** BigInt(safeDec);
       const whole = raw / div;
       const frac = raw % div;
-      const fracStr = frac.toString().padStart(Math.min(12, Math.max(0, decimals)), "0").slice(0, 3);
-      const formatted =
-        whole >= BigInt(1000) ? whole.toLocaleString("en-US") : `${whole.toString()}.${fracStr}`;
+      let formatted: string;
+      if (safeDec === 0 || whole >= BigInt(1000)) {
+        formatted = whole.toLocaleString("en-US");
+      } else {
+        const fullFrac = frac.toString().padStart(safeDec, "0");
+        const keepDigits = whole === BigInt(0) ? Math.min(safeDec, 8) : Math.min(safeDec, 4);
+        const trimmedFrac = fullFrac.slice(0, keepDigits).replace(/0+$/, "");
+        formatted = trimmedFrac ? `${whole.toString()}.${trimmedFrac}` : whole.toString();
+      }
 
       const impactPct = Number((Math.abs(num(data.priceImpactPct)) * 100).toFixed(4));
       const routeHops = (data.routePlan || []).slice(0, 5).map((r) => ({
