@@ -2,7 +2,10 @@
 
 **Track 3: Trading & Financial Markets with CoinGecko Data** (*Long Tail: a CoinGecko API Hackathon on Solana*)
 
-> **Powered by CoinGecko API** (CoinGecko Analyst Pro `/rwas/markets`, `/derivatives/underlyings`, `/derivatives`, `/onchain/pools/megafilter`, and `/ohlcv/hour` + Live Jupiter Quote API + Solana Mainnet RPC)
+- **Live Institutional Terminal:** https://tailedge.vercel.app/
+- **Health Check:** https://tailedge.vercel.app/api/health
+- **Data Attribution:** Powered by [CoinGecko API](https://www.coingecko.com/en/api) (CoinGecko Analyst Pro `/rwas/markets`, `/derivatives/underlyings`, `/derivatives`, `/onchain/pools/megafilter`, `/ohlcv/hour`) + Live Jupiter Quote API + Solana Mainnet RPC
+- **Security:** Zero client-side keys, Cloudflare `security-audit` hardened (exact `BigInt` atomic math across arbitrary SPL decimals, bounded LRU caching, timeout-protected RPC lookups)
 
 TailEdge is a quant-grade institutional trading & financial markets desk built for Solana traders, delta-neutral carry desks, and concentrated liquidity providers (Raydium CLMM, Orca Whirlpools, Meteora DLMM).
 
