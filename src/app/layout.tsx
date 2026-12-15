@@ -14,9 +14,22 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://tailedge.vercel.app"),
   title: "TailEdge — Institutional Solana Trading, RWA Arb, Perp Funding & CLMM IL Desk",
   description:
     "Institutional Solana trading and financial markets terminal combining CoinGecko Analyst Pro RWA markets, perpetual funding carry, CLMM Fee vs. Impermanent Loss backtesting, and live Jupiter execution.",
+  openGraph: {
+    title: "TailEdge — Institutional Solana Trading, RWA Arb, Perp Funding & CLMM IL Desk",
+    description: "Institutional Solana trading and financial markets terminal combining CoinGecko Analyst Pro RWA markets, perpetual funding carry, CLMM Fee vs. Impermanent Loss backtesting, and live Jupiter execution.",
+    url: "https://tailedge.vercel.app",
+    siteName: "TailEdge",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "TailEdge — Institutional Solana Trading, RWA Arb, Perp Funding & CLMM IL Desk",
+    description: "Institutional Solana trading and financial markets terminal combining CoinGecko Analyst Pro RWA markets, perpetual funding carry, CLMM Fee vs. Impermanent Loss backtesting, and live Jupiter execution.",
+  },
 };
 
 export default function RootLayout({
